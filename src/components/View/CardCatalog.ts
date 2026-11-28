@@ -1,29 +1,27 @@
 import { Card } from './Card';
-import { IEvents } from '../base/Events';
-import { TCardCatalog } from '../../types';
+import { ICardActions, TCardCatalog } from '../../types';
 import { ensureElement } from '../../utils/utils';
-import { categoryMap, CDN_URL } from '../../utils/constants';
-import { AppEvents } from '../../utils/events';
+import { categoryMap } from '../../utils/constants';
 
 /**
  * Карточка товара в каталоге. Шаблон #card-catalog.
  * Дополняет общие поля категорией и изображением.
+ * Действие пользователя передаётся обработчиком из конструктора.
  */
 export class CardCatalog extends Card<TCardCatalog> {
     protected categoryEl: HTMLElement;
     protected imageEl: HTMLImageElement;
-    protected id: string = '';
 
-    constructor(protected events: IEvents, container: HTMLElement) {
+    constructor(container: HTMLElement, actions?: ICardActions) {
         super(container);
 
         this.categoryEl = ensureElement<HTMLElement>('.card__category', container);
         this.imageEl = ensureElement<HTMLImageElement>('.card__image', container);
 
         // Корневой элемент шаблона — кнопка, поэтому слушаем клик на контейнере
-        container.addEventListener('click', () => {
-            this.events.emit<{ id: string }>(AppEvents.cardSelect, { id: this.id });
-        });
+        if (actions?.onClick) {
+            container.addEventListener('click', actions.onClick);
+        }
     }
 
     set category(value: string) {
@@ -35,12 +33,8 @@ export class CardCatalog extends Card<TCardCatalog> {
         }
     }
 
+    // Адрес приходит готовым: CDN_URL добавляет презентер
     set image(value: string) {
-        this.setImage(this.imageEl, `${CDN_URL}/${value}`);
-    }
-
-    render(data: TCardCatalog): HTMLElement {
-        this.id = data.id;
-        return super.render(data);
+        this.setImage(this.imageEl, value);
     }
 }

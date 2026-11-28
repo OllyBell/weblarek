@@ -25,7 +25,6 @@ export const settings = {
   unavailableLabel: 'Недоступно', // Текст интерфейса
   successMessage: 'Списано', // Текст интерфейса
   errorSeparator: '; ', // Текст интерфейса
-  emptyCartText: 'Корзина пуста',
 
   
   modalActiveClassName: 'modal_active',

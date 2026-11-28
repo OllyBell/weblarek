@@ -8,6 +8,7 @@ import { AppEvents } from '../../utils/events';
 /**
  * Модальное окно: контейнер без дочерних классов.
  * Внутрь можно положить любой самостоятельный компонент.
+ * Закрывает себя сама по клику на крестик или затемнённый фон.
  */
 export class Modal extends Component<IModal> {
     protected closeButton: HTMLButtonElement;
@@ -20,23 +21,19 @@ export class Modal extends Component<IModal> {
         this.contentEl = ensureElement<HTMLElement>('.modal__content', container);
 
         this.closeButton.addEventListener('click', () => {
-            this.events.emit(AppEvents.modalClose);
+            this.close();
         });
 
         // Клик по затемнённой области вне .modal__container
         container.addEventListener('click', (event) => {
             if (event.target === container) {
-                this.events.emit(AppEvents.modalClose);
+                this.close();
             }
         });
     }
 
     set content(value: HTMLElement) {
         this.contentEl.replaceChildren(value);
-    }
-
-    get isOpen(): boolean {
-        return this.container.classList.contains(settings.modalActiveClassName);
     }
 
     open(): void {

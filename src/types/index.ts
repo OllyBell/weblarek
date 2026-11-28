@@ -1,4 +1,4 @@
-export type ApiPostMethods = "POST" | "PUT" | "DELETE";
+export type ApiPostMethods = 'POST' | 'PUT' | 'DELETE';
 
 export interface IApi {
   get<T extends object>(uri: string): Promise<T>;
@@ -10,7 +10,7 @@ export interface IApi {
 }
 
 // Способ оплаты
-export type TPayment = "card" | "cash";
+export type TPayment = 'card' | 'cash';
 
 // Товар
 export interface IProduct {
@@ -22,7 +22,7 @@ export interface IProduct {
   price: number | null;
 }
 
-//Покупатель
+// Покупатель
 export interface IBuyer {
   payment: TPayment | null;
   email: string;
@@ -55,42 +55,52 @@ export interface IOrderResult {
 
 // View
 
+// Данные события выбора карточки: у события ровно один смысл — id товара
+export type TProductId = { id: string };
+
+// Обработчик действия пользователя для карточек:
+// создаётся в презентере рядом с данными товара
+export interface ICardActions {
+  onClick: (event: MouseEvent) => void;
+}
+
 export interface IHeader {
-    counter: number;
+  counter: number;
 }
 
 export interface IGallery {
-    catalog: HTMLElement[];
+  catalog: HTMLElement[];
 }
 
 export interface IModal {
-    content: HTMLElement;
+  content: HTMLElement;
 }
 
-export type TCard = Pick<IProduct, 'title' | 'price'>;
+// Цена приходит в карточку уже отформатированной строкой (решение принимает презентер)
+export type TCard = Pick<IProduct, 'title'> & { price: string };
 
-
-export type TCardCatalog = TCard & Pick<IProduct, 'id' | 'image' | 'category'>;
-
+// id в карточках не хранится: обработчик клика создаётся в презентере рядом с товаром
+export type TCardCatalog = TCard & Pick<IProduct, 'image' | 'category'>;
 
 export type TCardPreview = TCardCatalog & Pick<IProduct, 'description'> & {
-    buttonText: string;
-    buttonDisabled: boolean;
+  buttonText: string;
+  buttonDisabled: boolean;
 };
 
-export type TCardCart = TCard & Pick<IProduct, 'id'> & {
-    index: number;
-}
+export type TCardCart = TCard & {
+  index: number;
+};
 
 export interface ICart {
-    items: HTMLElement[];
-    total: number;
-    buttonDisabled: boolean;
+  items: HTMLElement[];
+  // Сумма приходит из презентера уже готовой строкой для отображения
+  total: string;
+  buttonDisabled: boolean;
 }
 
 export interface IForm {
-    valid: boolean;
-    errors: string;
+  valid: boolean;
+  errors: string;
 }
 
 export type TOrderForm = IForm & Pick<IBuyer, 'payment' | 'address'>;
@@ -98,8 +108,9 @@ export type TOrderForm = IForm & Pick<IBuyer, 'payment' | 'address'>;
 export type TContactsForm = IForm & Pick<IBuyer, 'email' | 'phone'>;
 
 export interface ISuccess {
-    total: number;
+  // Готовый текст сообщения для отображения
+  description: string;
 }
 
-//Данные события изменения формы: изменённые поля покупателя
+// Данные события изменения формы: изменённые поля покупателя
 export type TFormChange = Partial<IBuyer>;

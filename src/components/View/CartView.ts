@@ -2,7 +2,6 @@ import { Component } from '../base/Component';
 import { IEvents } from '../base/Events';
 import { ICart } from '../../types';
 import { ensureElement } from '../../utils/utils';
-import { settings } from '../../utils/constants';
 import { AppEvents } from '../../utils/events';
 
 /**
@@ -27,22 +26,15 @@ export class CartView extends Component<ICart> {
         });
     }
 
+    // Только отображение переданного списка.
+    // Надпись «Корзина пуста» включается стилями: .basket__list:not(:has(> *))::before
     set items(value: HTMLElement[]) {
-        this.listEl.replaceChildren();
-
-        if (value.length === 0) {
-            const empty = document.createElement('p');
-            empty.classList.add('basket__empty');
-            empty.textContent = settings.emptyCartText;
-            this.listEl.append(empty);
-            return;
-        }
-
-        value.forEach((item) => this.listEl.append(item));
+        this.listEl.replaceChildren(...value);
     }
 
-    set total(value: number) {
-        this.totalEl.textContent = `${value} ${settings.currencyName}`;
+    // Сумма приходит готовой строкой: форматирование — забота презентера
+    set total(value: string) {
+        this.totalEl.textContent = value;
     }
 
     set buttonDisabled(value: boolean) {

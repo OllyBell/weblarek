@@ -1,4 +1,4 @@
-//Перечень всех событий.
+// Перечень всех событий.
 
 export const AppEvents = {
     // Каталог и карточки
@@ -24,7 +24,6 @@ export const AppEvents = {
     contactsSubmit: 'contacts:submit', // отправлена вторая форма
 
     // Результат
-    orderSuccess: 'order:success', // заказ подтверждён сервером
     successClose: 'success:close', // клик «За новыми покупками!»
 
     // Модальное окно

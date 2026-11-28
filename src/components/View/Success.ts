@@ -2,10 +2,12 @@ import { Component } from '../base/Component';
 import { IEvents } from '../base/Events';
 import { ISuccess } from '../../types';
 import { ensureElement } from '../../utils/utils';
-import { settings } from '../../utils/constants';
 import { AppEvents } from '../../utils/events';
 
-//Сообщение об успешном оформлении заказа. Шаблон #success.
+/**
+ * Сообщение об успешном оформлении заказа. Шаблон #success.
+ * Текст приходит из презентера готовой строкой.
+ */
 export class Success extends Component<ISuccess> {
     protected descriptionEl: HTMLElement;
     protected closeButton: HTMLButtonElement;
@@ -21,7 +23,7 @@ export class Success extends Component<ISuccess> {
         });
     }
 
-    set total(value: number) {
-        this.descriptionEl.textContent = `${settings.successMessage} ${value} ${settings.currencyName}`;
+    set description(value: string) {
+        this.descriptionEl.textContent = value;
     }
 }
