@@ -3,21 +3,21 @@
 Стек: HTML, SCSS, TS, Vite
 
 Структура проекта:
-- src/ — исходные файлы проекта
-- src/components/ — папка с JS компонентами
-- src/components/base/ — папка с базовым кодом
+- src/ — исходные файлы проекта;
+- src/components/ — папка с JS компонентами;
+- src/components/base/ — папка с базовым кодом;
 - src/components/Models/ — модели данных;
 - src/components/View/ — компоненты представления;
 - src/components/Api/ — слой коммуникации с сервером.
 
 Важные файлы:
-- index.html — HTML-файл главной страницы
-- src/types/index.ts — файл с типами
-- src/main.ts — точка входа приложения
-- src/scss/styles.scss — корневой файл стилей
-- src/utils/constants.ts — файл с константами
+- index.html — HTML-файл главной страницы;
+- src/types/index.ts — файл с типами;
+- src/main.ts — точка входа приложения;
+- src/scss/styles.scss — корневой файл стилей;
+- src/utils/constants.ts — файл с константами;
 - src/utils/events.ts — словарь имен событий;
-- src/utils/utils.ts — файл с утилитами
+- src/utils/utils.ts — файл с утилитами.
 
 ## Установка и запуск
 Для установки и запуска проекта необходимо выполнить команды
@@ -100,6 +100,9 @@ yarn build
 
 Методы класса:
 `on<T extends object>(event: EventName, callback: (data: T) => void): void` — подписка на событие, принимает название события и функцию-обработчик.
+`off(eventName: EventName, callback: Subscriber): void` — отписка от события: удаляет указанную функцию-обработчик из подписчиков события.
+`onAll(callback: (event: EmitterEvent) => void): void` — подписка на все события одновременно: переданный обработчик вызывается при каждой инициализации любого события и получает объект `EmitterEvent` (имя события и его данные).
+`offAll(): void` — полная отписка от всех событий: очищает коллекцию подписок.
 `emit<T extends object>(event: string, data?: T): void` — инициализация события. При вызове события в метод передается название события и объект с данными, который будет использован как аргумент для вызова обработчика.
 `trigger<T extends object>(event: string, context?: Partial<T>): (data: T) => void` — возвращает функцию, при вызове которой инициализируется требуемое в параметрах событие с передачей в него данных из второго параметра.
 
@@ -109,15 +112,18 @@ yarn build
 
 **События моделей**
 
-| Имя | Источник | Смысл
-| `catalog:changed` | `Catalog.setProducts` | Загружен новый каталог товаров
-| `preview:changed` | `Catalog.setSelectedProduct` | Выбран товар для детального просмотра
-| `cart:changed` | `Cart.add`, `Cart.remove`, `Cart.clear` | Изменилось содержимое корзины
-| `buyer:changed` | `Buyer.setData`, `Buyer.clear` | Изменились данные покупателя
+| Имя | Источник | Смысл | Данные |
+|---|---|---|---|
+| `catalog:changed` | `Catalog.setProducts` | Загружен новый каталог товаров | — |
+| `preview:changed` | `Catalog.setSelectedProduct` | Выбран товар для детального просмотра | — |
+| `cart:changed` | `Cart.add`, `Cart.remove`, `Cart.clear` | Изменилось содержимое корзины | — |
+| `buyer:changed` | `Buyer.setData`, `Buyer.clear` | Изменились данные покупателя | — |
+
 
 **События представлений**
 
-| Имя | Источник | Смысл | Данные 
+| Имя | Источник | Смысл | Данные |
+|---|---|---|---|
 | `card:select` | клик по карточке каталога | Открыть детальный просмотр товара | `TProductId` (`{ id: string }`) |
 | `preview:button-click` | клик по кнопке предпросмотра (константа `AppEvents.cardAction`) | Добавить товар в корзину или убрать из неё | — |
 | `cart:open` | клик по иконке корзины в шапке | Открыть модальное окно корзины | — |
@@ -305,7 +311,7 @@ yarn build
 
 **Конструктор:** `constructor(events: IEvents, container: HTMLElement)` — контейнер `.header`.
 
-**Поля:** `cartButton: HTMLButtonElement` — иконка корзины; `counterEl: HTMLElement` — счётчик товаров.
+**Поля:** `events: IEvents` — брокер событий; `cartButton: HTMLButtonElement` — иконка корзины; `counterEl: HTMLElement` — счётчик товаров.
 
 **Сеттеры:**
 - `set counter(value: number)` — обновляет счётчик товаров на иконке корзины.
@@ -319,6 +325,7 @@ yarn build
 **Конструктор:** `constructor(events: IEvents, container: HTMLElement)` — контейнер `.modal`.
 
 **Поля:**
+- `events: IEvents` — брокер событий, сохраняется из конструктора;
 - `closeButton: HTMLButtonElement` — кнопка-крестик;
 - `contentEl: HTMLElement` — контейнер содержимого `.modal__content`.
 
@@ -372,7 +379,7 @@ yarn build
 
 ### CardCart
 
-**Назначение:** карточка товара в списке корзины. Шаблон `#card-cart`: номер позиции, название, цена и кнопка удаления. Название и цена наследуются от базового `Card`. Создается заново при каждой перерисовке списка.
+**Назначение:** карточка товара в списке корзины. Шаблон `#card-basket`: номер позиции, название, цена и кнопка удаления. Название и цена наследуются от базового `Card`. Создается заново при каждой перерисовке списка.
 
 **Конструктор:** `constructor(container: HTMLElement, actions?: ICardActions)` — обработчик навешивается на кнопку удаления.
 
@@ -381,15 +388,15 @@ yarn build
 **Сеттеры:**
 - `set index(value: number)` — записывает номер позиции в разметку.
 
-**События:** клик по кнопке удаления — `cart:delete` с данными `TProductId.
+**События:** клик по кнопке удаления — `cart:delete` с данными `TProductId`.
 
 ### CartView
 
-**Назначение:** содержимое модального окна корзины. Шаблон `#cart`: список товаров, итоговая сумма, кнопка «Оформить». Только отображает переданный список; надпись «Корзина пуста» включается стилями для пустого списка (`.basket__list:not(:has(> *))::before`).
+**Назначение:** содержимое модального окна корзины. Шаблон `#basket`: список товаров, итоговая сумма, кнопка «Оформить». Только отображает переданный список; надпись «Корзина пуста» включается стилями для пустого списка (`.basket__list:not(:has(> *))::before`).
 
 **Конструктор:** `constructor(events: IEvents, container: HTMLElement)`.
 
-**Поля:** `listEl: HTMLElement` — список `.basket__list`; `totalEl: HTMLElement` — сумма `.basket__price`; `orderButton: HTMLButtonElement` — кнопка «Оформить» `.basket__button`.
+**Поля:** `events: IEvents` — брокер событий; `listEl: HTMLElement` — список `.basket__list`; `totalEl: HTMLElement` — сумма `.basket__price`; `orderButton: HTMLButtonElement` — кнопка «Оформить» `.basket__button`.
 
 **Сеттеры:**
 - `set items(value: HTMLElement[])` — заменяет список карточек (через `replaceChildren`);
@@ -406,7 +413,7 @@ yarn build
 
 **Конструктор:** `constructor(events: IEvents, submitEvent: string, changeEvent: string, container: HTMLFormElement)`.
 
-**Поля:** `submitButton: HTMLButtonElement` — кнопка `type="submit"`; `errorsEl: HTMLElement` — блок ошибок `.form__errors`; `touched: boolean` — взаимодействовал ли пользователь с формой; `submitEvent: string`, `changeEvent: string` — имена событий.
+**Поля:** `events: IEvents` — брокер событий, сохраняется из конструктора; `submitButton: HTMLButtonElement` — кнопка `type="submit"`; `errorsEl: HTMLElement` — блок ошибок `.form__errors`; `touched: boolean` — взаимодействовал ли пользователь с формой; `submitEvent: string`, `changeEvent: string` — имена событий.
 
 **Сеттеры и методы:**
 - `set valid(value: boolean)` — управляет активностью кнопки отправки;
@@ -442,7 +449,7 @@ yarn build
 - `set email(value: string)` — записывает почту в разметку;
 - `set phone(value: string)` — записывает телефон в разметку.
 
-**События:**  ввод в поля обрабатывает базовый `Form` — `contacts:change` с данными `TFormChange`; сабмит — `contacts:submit`.
+**События:** ввод в поля обрабатывает базовый `Form` — `contacts:change` с данными `TFormChange`; сабмит — `contacts:submit`.
 
 ### Success
 
@@ -450,7 +457,7 @@ yarn build
 
 **Конструктор:** `constructor(events: IEvents, container: HTMLElement)`.
 
-**Поля:** `descriptionEl: HTMLElement` — описание с суммой; `closeButton: HTMLButtonElement` — кнопка «За новыми покупками!».
+**Поля:** `events: IEvents` — брокер событий; `descriptionEl: HTMLElement` — описание с суммой; `closeButton: HTMLButtonElement` — кнопка «За новыми покупками!».
 
 **Сеттеры:**
 - `set description(value: string)` — записывает готовый текст сообщения в разметку.
