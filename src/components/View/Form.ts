@@ -1,39 +1,49 @@
 import { Component } from '../base/Component';
 import { IEvents } from '../base/Events';
-import { IForm, TFormChange } from '../../types';
+import { IForm } from '../../types';
 import { ensureElement } from '../../utils/utils';
 
-/**
- * Родительский класс форм: кнопка отправки, ошибки, отправка формы
- * и обобщённая обработка ввода.
- * Имена событий отправки и изменения передаёт наследник — из словаря AppEvents.
- */
-export abstract class Form<T extends IForm> extends Component<T> {
+// Базовая форма: кнопка отправки, блок ошибок и обобщённая обработка ввода.
+// Текст ошибок показывается только после первого взаимодействия пользователя с формой
+export class Form<T> extends Component<IForm & T> {
     protected submitButton: HTMLButtonElement;
     protected errorsEl: HTMLElement;
+    // Пользователь уже взаимодействовал с формой — с этого момента показываем ошибки
+    private touched = false;
 
     constructor(
         protected events: IEvents,
         protected submitEvent: string,
         protected changeEvent: string,
-        container: HTMLFormElement,
+        container: HTMLFormElement
     ) {
         super(container);
 
         this.submitButton = ensureElement<HTMLButtonElement>('button[type="submit"]', container);
         this.errorsEl = ensureElement<HTMLElement>('.form__errors', container);
 
-        // Обобщённая обработка ввода: имя поля берём из атрибута name,
-        // поэтому имена полей в разметке должны совпадать с ключами IBuyer
-        container.addEventListener('input', (event: Event) => {
-            const target = event.target as HTMLInputElement;
-            this.events.emit<TFormChange>(this.changeEvent, { [target.name]: target.value });
-        });
-
-        container.addEventListener('submit', (event) => {
+        container.addEventListener('submit', (event: Event) => {
             event.preventDefault();
             this.events.emit(this.submitEvent);
         });
+
+        // Ввод в поля: имя поля берём из атрибута name, значения совпадают с ключами IBuyer
+        container.addEventListener('input', (event: Event) => {
+            const target = event.target as HTMLInputElement;
+            if (!target.name) return;
+            this.markTouched();
+            this.events.emit(this.changeEvent, { [target.name]: target.value });
+        });
+    }
+
+    protected markTouched(): void {
+        this.touched = true;
+    }
+
+    // Сброс взаимодействия перед показом формы: ошибки снова скрыты до первого ввода
+    resetInteraction(): void {
+        this.touched = false;
+        this.errorsEl.textContent = '';
     }
 
     set valid(value: boolean) {
@@ -41,6 +51,6 @@ export abstract class Form<T extends IForm> extends Component<T> {
     }
 
     set errors(value: string) {
-        this.errorsEl.textContent = value;
+        this.errorsEl.textContent = this.touched ? value : '';
     }
 }

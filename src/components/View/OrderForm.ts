@@ -22,11 +22,13 @@ export class OrderForm extends Form<TOrderForm> {
         this.addressInput = ensureElement<HTMLInputElement>('input[name="address"]', container);
 
         this.cardButton.addEventListener('click', () => {
-            this.events.emit(AppEvents.orderChange, { payment: 'card' });
+          this.markTouched();
+          this.events.emit(AppEvents.orderChange, { payment: 'card' });
         });
 
         this.cashButton.addEventListener('click', () => {
-            this.events.emit(AppEvents.orderChange, { payment: 'cash' });
+          this.markTouched();
+          this.events.emit(AppEvents.orderChange, { payment: 'cash' });
         });
     }
 

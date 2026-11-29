@@ -3,7 +3,6 @@ import { IEvents } from '../base/Events';
 import { IModal } from '../../types';
 import { ensureElement } from '../../utils/utils';
 import { settings } from '../../utils/constants';
-import { AppEvents } from '../../utils/events';
 
 /**
  * Модальное окно: контейнер без дочерних классов.

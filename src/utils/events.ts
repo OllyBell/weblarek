@@ -26,6 +26,4 @@ export const AppEvents = {
     // Результат
     successClose: 'success:close', // клик «За новыми покупками!»
 
-    // Модальное окно
-    modalClose: 'modal:close', // закрытие модального окна (крестик или клик мимо)
 } as const;

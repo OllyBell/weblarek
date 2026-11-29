@@ -6,6 +6,9 @@
 - src/ — исходные файлы проекта
 - src/components/ — папка с JS компонентами
 - src/components/base/ — папка с базовым кодом
+- src/components/Models/ — модели данных;
+- src/components/View/ — компоненты представления;
+- src/components/Api/ — слой коммуникации с сервером.
 
 Важные файлы:
 - index.html — HTML-файл главной страницы
@@ -13,6 +16,7 @@
 - src/main.ts — точка входа приложения
 - src/scss/styles.scss — корневой файл стилей
 - src/utils/constants.ts — файл с константами
+- src/utils/events.ts — словарь имен событий;
 - src/utils/utils.ts — файл с утилитами
 
 ## Установка и запуск
@@ -114,22 +118,22 @@ yarn build
 **События представлений**
 
 | Имя | Источник | Смысл | Данные 
-| `card:select` | клик по карточке каталога | Открыть детальный просмотр товара | `TProductId` (`{ id: string }`)
-| `card:action` | клик по кнопке предпросмотра | Добавить товар в корзину или убрать из неё
-| `cart:open` | клик по иконке корзины в шапке | Открыть модальное окно корзины
-| `cart:delete` | клик по кнопке удаления в карточке корзины | Удалить товар из корзины | `TProductId` (`{ id: string }`)
-| `order:open` | клик по кнопке «Оформить» в корзине | Открыть первую форму оформления
-| `order:change` | ввод адреса, клик по кнопке оплаты | Изменилось поле покупателя на первом шаге | `TFormChange` (частичный `IBuyer`)
-| `order:submit` | сабмит первой формы | Перейти ко второму шагу оформления
-| `contacts:change` | ввод почты или телефона | Изменилось поле покупателя на втором шаге | `TFormChange` (частичный `IBuyer`)
-| `contacts:submit` | сабмит второй формы | Отправить заказ на сервер
-| `success:close` | клик по кнопке «За новыми покупками!» | Закрыть окно успешного заказа
+| `card:select` | клик по карточке каталога | Открыть детальный просмотр товара | `TProductId` (`{ id: string }`) |
+| `preview:button-click` | клик по кнопке предпросмотра (константа `AppEvents.cardAction`) | Добавить товар в корзину или убрать из неё | — |
+| `cart:open` | клик по иконке корзины в шапке | Открыть модальное окно корзины | — |
+| `cart:delete` | клик по кнопке удаления в карточке корзины | Удалить товар из корзины | `TProductId` (`{ id: string }`) |
+| `order:open` | клик по кнопке «Оформить» в корзине | Открыть первую форму оформления | — |
+| `order:change` | ввод адреса, клик по кнопке оплаты | Изменилось поле покупателя на первом шаге | `TFormChange` (частичный `IBuyer`) |
+| `order:submit` | сабмит первой формы | Перейти ко второму шагу оформления | — |
+| `contacts:change` | ввод почты или телефона | Изменилось поле покупателя на втором шаге | `TFormChange` (частичный `IBuyer`) |
+| `contacts:submit` | сабмит второй формы | Отправить заказ на сервер | — |
+| `success:close` | клик по кнопке «За новыми покупками!» | Закрыть окно успешного заказа | — |
 
 ### Константы и утилиты
 
 `src/utils/constants.ts`:
-- `API_URL: string` — базовый адрес API из переменных окружения Vite;
-- `CDN_URL: string` — базовый адрес для изображений товаров;
+- `API_URL: string` — базовый адрес API из переменных окружения Vite; к нему добавляется только эндпоинт;
+- `CDN_URL: string` — базовый адрес изображений товаров; полный путь получается добавлением имени файла изображения товара;
 - `categoryMap: Record<string, string>` — соответствие названия категории модификатору CSS-класса фона;
 - `settings` — тексты интерфейса и классы состояний: `currencyName` («синапсов»), `noPriceText` («Бесценно»), `addButtonText` («Купить»), `removeLabel` («Удалить из корзины»), `unavailableLabel` («Недоступно»), `successMessage` («Списано»), `errorSeparator` (`'; '`), `modalActiveClassName` (`'modal_active'`), `paymentActiveClassName` (`'button_alt-active'`).
 
@@ -141,17 +145,15 @@ yarn build
 
 ### Товар (IProduct)
 
-Интерфейс товаров, которые будут использоваться в приложении.
 - `id: string` — уникальный идентификатор товара.
 - `title: string` — название товара.
 - `price: number | null` — цена в синапсах; `null` означает бесценный товар.
-- `image: string` — ссылка на изображение.
-- `category: string` — название категории, к которой относится товар.
-- `description: string` — описание особых свойств конкретного товара.
+- `image: string` — имя файла изображения.
+- `category: string` — название категории товара.
+- `description: string` — описание особых свойств товара.
 
 ### Пользователь (IBuyer)
 
-Интерфейс данных, которые покупателю нужно внести о себе:
 - `payment: TPayment | null` — способ оплаты, который надо выбрать;
 - `address: string` — адрес доставки заказа;
 - `email: string` — электронная почта покупателя;
@@ -165,6 +167,10 @@ yarn build
 
 Тип способа оплаты: `'card' | 'cash'`.
 
+### Идентификатор товара (TProductId)
+
+Тип данных событий выбора и удаления товара: `{ id: string }`.
+
 ### Ответ с товарами (IProductsResponse)
 
 Объект, который сервер возвращает на GET-запрос `/product/`:
@@ -174,7 +180,7 @@ yarn build
 ### Заказ (IOrder)
 
 Данные, которые приложение отправляет на POST-запрос `/order/` — `interface IOrder extends IBuyer`:
-- `payment: TPayment` — способ оплаты;
+- `payment: TPayment` — способ оплаты (без `null`);
 - `address: string` — адрес доставки;
 - `email: string` — почта покупателя;
 - `phone: string` — телефон покупателя;
@@ -191,7 +197,7 @@ yarn build
 
 Карточки получают данные, уже подготовленные презентером: цены — отформатированной строкой, без `id` (обработчик клика создается в презентере рядом с товаром, карточки не хранят идентификаторы).
 
-- `ICardActions { onClick: (event: MouseEvent) => void }` — обработчик действия пользователя, передаваемый конструктору карточки;
+- `ICardActions { onClick?: (event: MouseEvent) => void }` — обработчик действия пользователя, передаваемый конструктору карточки;
 - `TCard = Pick<IProduct, 'title'> & { price: string }` — общие поля любой карточки, цена — готовая строка;
 - `TCardCatalog = TCard & Pick<IProduct, 'image' | 'category'>` — данные карточки каталога;
 - `TCardPreview = TCardCatalog & Pick<IProduct, 'description'> & { buttonText: string; buttonDisabled: boolean }` — данные карточки предпросмотра;
@@ -200,7 +206,7 @@ yarn build
 - `TOrderForm = IForm & Pick<IBuyer, 'payment' | 'address'>` — данные первой формы;
 - `TContactsForm = IForm & Pick<IBuyer, 'email' | 'phone'>` — данные второй формы;
 - `ISuccess { description: string }` — готовый текст сообщения окна успеха;
-- `IHeader { counter: number }`, `IGallery { catalog: HTMLElement[] }`, `ICart { items: HTMLElement[]; total: string; buttonDisabled: boolean }`, `IModal { content: HTMLElement }` — состояния вью шапки, галереи, корзины и модалки (сумма корзины приходит готовой строкой);
+- `IHeader { counter: number }`, `IGallery { catalog: HTMLElement[] }`, `ICart { items: HTMLElement[]; total: string; buttonDisabled: boolean }`, `IModal { content: HTMLElement }` — состояния вью шапки, галереи, корзины и модалки;
 - `TFormChange = Partial<IBuyer>` — данные событий `order:change` и `contacts:change`.
 
 ## Модели данных
@@ -209,21 +215,21 @@ yarn build
 
 ### Каталог товаров (Catalog)
 
-**Назначение:** хранение товаров каталога и выбранного для просмотра товара.
+**Назначение:** хранение ассортимента магазина и выбранного для просмотра товара.
 
 **Поля:**
 - `products: IProduct[]` — массив всех доступных товаров;
 - `selectedProduct: IProduct | null` — товар для детального просмотра;
-- `events: IEvents` — брокер событий (наследуется из конструктора).
+- `events: IEvents` — брокер событий.
 
 **Конструктор:** `constructor(events: IEvents)` — принимает брокер событий, инициализирует модель с пустым списком товаров.
 
 **Методы:**
-- `setProducts(products: IProduct[]): void` — сохраняет полный список товаров;
+- `setProducts(products: IProduct[]): void` — сохраняет список товаров, эмитит `catalog:changed`;
 - `getProducts(): IProduct[]` — возвращает список товаров;
 - `getProductById(id: string): IProduct | undefined` — ищет товар по ID;
-- `setSelectedProduct(product: IProduct): void` — устанавливает товар для детального просмотра;
-- `getSelectedProduct(): IProduct | null` — возвращает текущий выбранный товар.
+- `setSelectedProduct(product: IProduct): void` — устанавливает товар для просмотра, эмитит `preview:changed`;
+- `getSelectedProduct(): IProduct | null` — возвращает выбранный товар.
 
 ### Корзина (Cart)
 
@@ -237,33 +243,31 @@ yarn build
 
 **Методы:**
 - `getItems(): IProduct[]` — возвращает товары корзины;
-- `add(product: IProduct): void` — добавляет товар, если его еще нет;
-- `remove(id: string): void` — удаляет товар по ID;
-- `clear(): void` — очищает корзину;
-- `getTotal(): number` — считает общую стоимость (товары без цены учитываются как 0);
+- `add(product: IProduct): void` — добавляет товар; эмитит `cart:changed`;
+- `remove(id: string): void` — удаляет товар по ID; эмитит `cart:changed`;
+- `clear(): void` — очищает корзину; эмитит `cart:changed`;
+- `getTotal(): number` — считает общую стоимость;
 - `getCount(): number` — возвращает количество товаров;
 - `has(id: string): boolean` — проверяет наличие товара по ID.
 
 ### Покупатель (Buyer)
 
-**Назначение:** хранение данных покупателя, валидация и отметка затронутых пользователем полей (их ошибки показываются).
+**Назначение:** хранение контактных данных и способа оплаты, валидация полей перед оформлением заказа.
 
 **Поля:**
 - `payment: TPayment | null` — способ оплаты;
 - `email: string` — почта;
 - `phone: string` — телефон;
 - `address: string` — адрес;
-- `touched: Set<keyof IBuyer>` — поля, изменённые пользователем;
 - `events: IEvents` — брокер событий.
 
 **Конструктор:** `constructor(events: IEvents)` — принимает брокер событий. Инициализирует пустые поля.
 
 **Методы:**
-- `setData(data: Partial<IBuyer>): void` — обновляет только переданные поля, не перезаписывая остальные;
+- `setData(data: Partial<IBuyer>): void` — обновляет только переданные поля, не перезаписывая остальные; эмитит `buyer:changed`;
 - `getData(): IBuyer` — возвращает все данные покупателя;
-- `isTouched(key: keyof IBuyer): boolean` — сообщал ли пользователь это поле;
-- `clear(): void` — очистка всех данных покупателя и отметок затронутости;
-- `validate(): TBuyerErrors` — проверяет заполненность всех полей. Возвращает объект ошибок (ключ — имя поля покупателя, значение — текст ошибки) или пустой объект, если ошибок нет.
+- `clear(): void` — очистка всех данных покупателя; эмитит `buyer:changed`;
+- `validate(): TBuyerErrors` — проверяет заполненность всех полей. Возвращает объект ошибок (ключ — имя поля, значение — текст ошибки) или пустой объект, если ошибок нет.
 
 ## Слой коммуникации
 
@@ -277,16 +281,14 @@ yarn build
 - `api: IApi` — объект для выполнения запросов к серверу.
 
 **Методы:**
-- `getProducts(): Promise<IProductsResponse>` — выполняет GET-запрос на эндпоинт `/product/` с помощью метода `get` класса `Api`. Возвращает промис, который разрешается объектом ответа сервера с массивом товаров в поле `items`. Типизация ответа — интерфейс `IProductsResponse`.
-- `sendOrder(orderData: IOrder): Promise<IOrderResult>` — выполняет POST-запрос на эндпоинт `/order/` с помощью метода `post` класса `Api`. Принимает объект заказа `orderData`, сформированный из данных покупателя и списка выбранных товаров (формат соответствует коллекции Postman). Возвращает промис, который разрешается объектом подтверждения покупки с идентификатором заказа и списанной суммой (интерфейс `IOrderResult`).
+- `getProducts(): Promise<IProductsResponse>` — выполняет GET-запрос на эндпоинт `/product/` с помощью метода `get` класса `Api`. Возвращает промис с объектом ответа сервера, содержащим массив товаров в поле `items`. Типизация ответа — интерфейс `IProductsResponse`.
+- `sendOrder(orderData: IOrder): Promise<IOrderResult>` — выполняет POST-запрос на эндпоинт `/order/` с помощью метода `post` класса `Api`. Принимает объект заказа `orderData`, сформированный из данных покупателя и списка выбранных товаров (формат соответствует коллекции Postman). Возвращает промис с объектом подтверждения покупки (интерфейс `IOrderResult`).
 
 ## Слой представления (View)
 
 Каждый класс View отвечает за один блок разметки и не содержит бизнес-логики: компонент отображает данные, переданные ему через `render`, и генерирует события в ответ на действия пользователя. Обработка событий — задача презентера. Сеттеры обновляют разметку и не возвращают данных.
 
-Карточки не хранят `id`: обработчик клика создается в презентере вместе
-с данными товара и передается в конструктор через `actions` — поэтому все
-события карточек эмитит презентер по этому обработчику.
+Карточки не хранят `id`: обработчик клика создается в презентере вместе с данными товара и передается в конструктор через `actions` — события карточек эмитит презентер по этому обработчику.
 
 ### Gallery
 
@@ -295,15 +297,15 @@ yarn build
 **Конструктор:** `constructor(container: HTMLElement)` — контейнер `.gallery`.
 
 **Сеттеры:**
-- `set catalog(value: HTMLElement[])` — заменяет содержимое галереи на переданные карточки.
+- `set catalog(value: HTMLElement[])` — заменяет содержимое галереи на переданные карточки (через `replaceChildren`).
 
 ### Header
 
 **Назначение:** шапка страницы с иконкой корзины и счётчиком товаров.
 
-**Конструктор:** `constructor(events: IEvents, container: HTMLElement)`.
+**Конструктор:** `constructor(events: IEvents, container: HTMLElement)` — контейнер `.header`.
 
-**Поля:** `counterEl: HTMLElement` — счётчик товаров; `basketButton: HTMLButtonElement` — иконка корзины.
+**Поля:** `cartButton: HTMLButtonElement` — иконка корзины; `counterEl: HTMLElement` — счётчик товаров.
 
 **Сеттеры:**
 - `set counter(value: number)` — обновляет счётчик товаров на иконке корзины.
@@ -312,7 +314,7 @@ yarn build
 
 ### Modal
 
-**Назначение:** универсальное модальное окно. Закрывается сама: крестик и клик по фону вызывают метод close().
+**Назначение:** универсальное модальное окно-контейнер без дочерних классов. Внутрь можно положить любой самостоятельный компонент. Закрывает себя сама: крестик и клик по затемнённому фону вызывают собственный метод `close()`.
 
 **Конструктор:** `constructor(events: IEvents, container: HTMLElement)` — контейнер `.modal`.
 
@@ -321,13 +323,13 @@ yarn build
 - `contentEl: HTMLElement` — контейнер содержимого `.modal__content`.
 
 **Сеттеры и методы:**
-- `set content(value: HTMLElement)` — заменяет содержимое модалки переданным элементом;
+- `set content(value: HTMLElement)` — заменяет содержимое модалки переданным элементом (через `replaceChildren`);
 - `open(): void` — открывает модалку (класс из `settings.modalActiveClassName`);
 - `close(): void` — закрывает модалку и очищает содержимое.
 
 ### Card (базовая карточка)
 
-**Назначение:** общая основа всех карточек: название и цена (готовой строкой).
+**Назначение:** абстрактная общая основа всех карточек товара: название и цена. Цену получает уже отформатированной строкой — форматирование выполняет презентер. Создавать экземпляр напрямую нельзя.
 
 **Конструктор:** `constructor(container: HTMLElement)`.
 
@@ -339,25 +341,25 @@ yarn build
 
 ### CardCatalog
 
-**Назначение:** карточка товара в каталоге. Шаблон `#card-catalog`.
+**Назначение:** карточка товара в каталоге. Шаблон `#card-catalog`. Дополняет общие поля категорией и изображением.
 
-**Конструктор:** `constructor(container: HTMLElement, actions: ICardActions)`.
+**Конструктор:** `constructor(container: HTMLElement, actions?: ICardActions)` — слушатель клика навешивается на контейнер: корневой элемент шаблона является кнопкой.
 
 **Поля:** `categoryEl: HTMLElement` — бейдж категории; `imageEl: HTMLImageElement` — изображение.
 
 **Сеттеры:**
-- `set category(value: string)` — записывает категорию и модификатор класса из `categoryMap`;
+- `set category(value: string)` — записывает категорию и вставляет модификатор класса из `categoryMap`;
 - `set image(value: string)` — записывает ссылку на изображение.
 
 **События:** клик по карточке — `card:select` с данными `TProductId`.
 
 ### CardPreview
 
-**Назначение:** карточка предпросмотра товара. Шаблон `#card-preview`. Создается один раз, обновляется через `render`.
+**Назначение:** карточка предпросмотра товара. Шаблон `#card-preview`. Создается в презентере один раз, обновляется через `render`.
 
-**Конструктор:** `constructor(container: HTMLElement, actions: ICardActions)`.
+**Конструктор:** `constructor(container: HTMLElement, actions?: ICardActions)` — обработчик навешивается на кнопку действия.
 
-**Поля:** `categoryEl: HTMLElement` — бейдж категории; `imageEl: HTMLImageElement` — изображение; `descriptionEl: HTMLElement` — описание; `button: HTMLButtonElement` — кнопка действия.
+**Поля:** `categoryEl: HTMLElement` — бейдж категории; `imageEl: HTMLImageElement` — большое изображение; `descriptionEl: HTMLElement` — описание; `buttonEl: HTMLButtonElement` — кнопка действия.
 
 **Сеттеры:**
 - `set category(value: string)` — записывает категорию и модификатор класса из `categoryMap`;
@@ -366,31 +368,31 @@ yarn build
 - `set buttonText(value: string)` — текст кнопки;
 - `set buttonDisabled(value: boolean)` — блокирует кнопку.
 
-**События:** клик по кнопке — `card:action`.
+**События:** клик по кнопке — `preview:button-click` (константа `AppEvents.cardAction`).
 
 ### CardCart
 
-**Назначение:** карточка товара в списке корзины. Шаблон `#card-basket`.
+**Назначение:** карточка товара в списке корзины. Шаблон `#card-cart`: номер позиции, название, цена и кнопка удаления. Название и цена наследуются от базового `Card`. Создается заново при каждой перерисовке списка.
 
-**Конструктор:** `constructor(container: HTMLElement, actions: ICardActions)`.
+**Конструктор:** `constructor(container: HTMLElement, actions?: ICardActions)` — обработчик навешивается на кнопку удаления.
 
 **Поля:** `indexEl: HTMLElement` — номер позиции; `deleteButton: HTMLButtonElement` — кнопка удаления.
 
 **Сеттеры:**
-- `set index(value: number)` — записывает номер позиции.
+- `set index(value: number)` — записывает номер позиции в разметку.
 
 **События:** клик по кнопке удаления — `cart:delete` с данными `TProductId.
 
 ### CartView
 
-**Назначение:** отображение корзины (шаблон #basket). Сеттеры: items, total, buttonDisabled. Пустой список обрабатывается стилями.
+**Назначение:** содержимое модального окна корзины. Шаблон `#cart`: список товаров, итоговая сумма, кнопка «Оформить». Только отображает переданный список; надпись «Корзина пуста» включается стилями для пустого списка (`.basket__list:not(:has(> *))::before`).
 
 **Конструктор:** `constructor(events: IEvents, container: HTMLElement)`.
 
-**Поля:** `listEl: HTMLElement` — список `.basket__list`; `totalEl: HTMLElement` — сумма; `orderButton: HTMLButtonElement` — кнопка «Оформить».
+**Поля:** `listEl: HTMLElement` — список `.basket__list`; `totalEl: HTMLElement` — сумма `.basket__price`; `orderButton: HTMLButtonElement` — кнопка «Оформить» `.basket__button`.
 
 **Сеттеры:**
-- `set items(value: HTMLElement[])` — устанавливает переданные элементы списка через `replaceChildren`;
+- `set items(value: HTMLElement[])` — заменяет список карточек (через `replaceChildren`);
 - `set total(value: string)` — итоговая сумма готовой строкой;
 - `set buttonDisabled(value: boolean)` — блокирует кнопку «Оформить» при пустой корзине.
 
@@ -398,15 +400,19 @@ yarn build
 
 ### Form (базовая форма)
 
-**Назначение:** родительский класс форм: сабмит, блок ошибок и обобщённый ввод. Имена событий передаёт наследник. Общий слушатель input берет имя поля из атрибута name и эмитит частичное изменение.
+**Назначение:** родительский класс форм: кнопка отправки, блок ошибок и обобщённая обработка ввода. Имена событий отправки и изменения передаёт наследник — из словаря `AppEvents`. Общий слушатель `input` на контейнере берет имя поля из атрибута `name` (имена полей совпадают с ключами `IBuyer`) и эмитит частичное изменение — одинаковая механика ввода не дублируется в наследниках.
+
+Состояние взаимодействия хранится во вью, а не в модели данных: текст ошибок показывается только после первого взаимодействия пользователя с формой, а доступность кнопки определяется всеми ошибками текущего шага из модели.
 
 **Конструктор:** `constructor(events: IEvents, submitEvent: string, changeEvent: string, container: HTMLFormElement)`.
 
-**Поля:** `submitButton: HTMLButtonElement` — кнопка `type="submit"`; `errorsEl: HTMLElement` — блок ошибок `.form__errors`; `submitEvent: string` — имя события отправки; `changeEvent: string` — имя события изменения.
+**Поля:** `submitButton: HTMLButtonElement` — кнопка `type="submit"`; `errorsEl: HTMLElement` — блок ошибок `.form__errors`; `touched: boolean` — взаимодействовал ли пользователь с формой; `submitEvent: string`, `changeEvent: string` — имена событий.
 
-**Сеттеры:**
+**Сеттеры и методы:**
 - `set valid(value: boolean)` — управляет активностью кнопки отправки;
-- `set errors(value: string)` — записывает текст ошибок.
+- `set errors(value: string)` — записывает текст ошибок; при отсутствии взаимодействия пользователя текст не выводится;
+- `markTouched(): void` — защищенный метод, отмечает взаимодействие с формой; вызывается базовым классом при вводе и наследником при кликах по кнопкам оплаты;
+- `resetInteraction(): void` — сбрасывает факт взаимодействия и очищает текст ошибок; вызывается презентером перед показом формы.
 
 **События:** сабмит формы (с `preventDefault`) — событие из `submitEvent`; ввод в поля — событие из `changeEvent` с данными `TFormChange`.
 
@@ -422,7 +428,7 @@ yarn build
 - `set payment(value: TPayment | null)` — подсвечивает выбранный способ оплаты классом из `settings.paymentActiveClassName`;
 - `set address(value: string)` — записывает адрес в поле.
 
-**События:** клик по кнопке оплаты — `order:change` с данными `{ payment }`;
+**События:** клик по кнопке оплаты (с отметкой взаимодействия через `markTouched`) — `order:change` с данными `{ payment }`; ввод адреса обрабатывает базовый `Form`; сабмит — `order:submit`.
 
 ### ContactsForm
 
@@ -436,7 +442,7 @@ yarn build
 - `set email(value: string)` — записывает почту в разметку;
 - `set phone(value: string)` — записывает телефон в разметку.
 
-**События:** ввод `contacts:change` с данными `TFormChange`;
+**События:**  ввод в поля обрабатывает базовый `Form` — `contacts:change` с данными `TFormChange`; сабмит — `contacts:submit`.
 
 ### Success
 
@@ -453,22 +459,22 @@ yarn build
 
 ## Презентер (src/main.ts)
 
-Точка входа следует порядку из урока о презентере: сначала экземпляры (брокер событий, `Api` и `ApiService`, три модели, вью главной страницы и модалка, однократно созданные `CardPreview` и `Success`, формы и корзина), затем подписки на события, затем запуск.
+Точка входа создает экземпляры (брокер событий, `Api` и `ApiService`, три модели, вью главной страницы и модалка, однократно созданные `CardPreview` и `Success`, формы и корзина), затем подписывается на события, затем запускает приложение.
 
 **Ключевые вспомогательные функции (все с явными типами возврата):**
-- `formatPrice(price: number | null): string` — готовит строку цены для отображения: `settings.noPriceText` для товара без цены, иначе число с названием валюты;
+- `formatPrice(price: number | null): string` — готовит строку: `settings.noPriceText` для товара без цены, иначе число с названием валюты;
 - `getPreviewButtonState(product: IProduct): Pick<TCardPreview, 'buttonText' | 'buttonDisabled'>` — состояние кнопки предпросмотра: если товар уже в корзине — «Удалить из корзины», если нет цены — «Недоступно» с заблокированной кнопкой, иначе — «Купить»;
-- `getFormState(errors: TBuyerErrors, keys: (keyof TBuyerErrors)[]): IForm` — превращает ошибки модели в состояние формы: валидность считается по всем ошибкам шага, текст — только по ошибкам затронутых пользователем полей (`buyer.isTouched`), склеенных через `settings.errorSeparator`;
-- `getOrderFormState(): IForm` — состояние первой формы (поля `payment`, `address`);
-- `getContactsFormState(): IForm` — состояние второй формы (поля `email`, `phone`).
+- `getFormState(errors: TBuyerErrors, keys: (keyof TBuyerErrors)[]): IForm` — превращает ошибки модели в состояние формы: валидность и текст ошибок определяются одним набором ошибок текущего шага, склеенным через `settings.errorSeparator`;
+- `getOrderFormState(): IForm` — состояние первой формы (ключи `payment`, `address`);
+- `getContactsFormState(): IForm` — состояние второй формы (ключи `email`, `phone`).
 
 **Основные сценарии:**
-1. **Запуск:** после установки подписок вызываются `cart.clear()` и `buyer.clear()` независимо от успешности запроса каталога — cart.clear() и buyer.clear() задают начальное состояние через события моделей.
+1. **Запуск:** после установки подписок вызываются `cart.clear()` и `buyer.clear()` независимо от успеха запроса каталога — события моделей задают начальное состояние (счётчик, пустая корзина, обе формы). Затем `ApiService.getProducts()` → `catalog.setProducts()`.
 2. **Каталог:** событие `catalog:changed` → презентер создает карточки (каждая со своим обработчиком клика, замыкающимся на `product.id`) и передает их в галерею через `gallery.render({ catalog })`.
 3. **Предпросмотр:** `card:select` → `catalog.getProductById()` → `catalog.setSelectedProduct()` → событие `preview:changed` → данные передаются однократно созданной `CardPreview`, её разметка кладется в модалку, модалка открывается.
-4. **Покупка и удаление:** `card:action` → презентер берет товар из `catalog.getSelectedProduct()`; если товар в корзине — `cart.remove()`, иначе `cart.add()` → модалка закрывается.
-5. **Корзина:** `cart:changed` → обновление шапки (`header.render({ counter })`), списка позиций, суммы и доступности «Оформить» через `cartView.render(...)`.
-6. **Оформление заказа:** `order:open` → разметка первой формы в модалку; изменения полей уводятся в модель `Buyer` (`order:change` / `contacts:change` → `buyer.setData()`); модель эмитит `buyer:changed`, презентер обновляет обе формы на месте через их `render(...)` — содержимое модалки не перезаписывается, фокус ввода сохраняется. Кнопка формы управляется валидностью: пока шаг не заполнен, кнопка недоступна.
+4. **Покупка и удаление:** `preview:button-click` → презентер берет товар из `catalog.getSelectedProduct()`; если товар в корзине — `cart.remove()`, иначе `cart.add()` → модалка закрывается.
+5. **Корзина:** `cart:changed` → обновление шапки, списка позиций, суммы и доступности «Оформить» через `cartView.render(...)`.
+6. **Оформление заказа:** `order:open` → `orderFormView.resetInteraction()`, разметка первой формы в модалку; изменения полей уводятся в модель `Buyer` (`order:change` / `contacts:change` → `buyer.setData()`); модель эмитит `buyer:changed`, презентер обновляет обе формы на месте через их `render(...)` — содержимое модалки не перезаписывается, фокус ввода сохраняется. Сабмит первой формы (`order:submit`) → `contactsFormView.resetInteraction()`, открывается вторая.
 7. **Отправка:** `contacts:submit` → презентер собирает объект `IOrder` из данных покупателя и корзины и отправляет через `ApiService.sendOrder()`.
 8. **Успех:** подтверждение сервера (`IOrderResult`) → однократно созданный `Success` получает готовый текст с суммой от сервера → корзина очищается (`cart.clear()`), данные покупателя сбрасываются (`buyer.clear()`); клик «За новыми покупками!» (`success:close`) закрывает модалку.
 
