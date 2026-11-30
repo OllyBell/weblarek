@@ -21,14 +21,13 @@ export class OrderForm extends Form<TOrderForm> {
         this.cashButton = ensureElement<HTMLButtonElement>('button[name="cash"]', container);
         this.addressInput = ensureElement<HTMLInputElement>('input[name="address"]', container);
 
+        // Кнопки оплаты только уведомляют брокера: подсветку выставит render по данным модели
         this.cardButton.addEventListener('click', () => {
-          this.markTouched();
-          this.events.emit(AppEvents.orderChange, { payment: 'card' });
+            this.events.emit(AppEvents.orderChange, { payment: 'card' });
         });
 
         this.cashButton.addEventListener('click', () => {
-          this.markTouched();
-          this.events.emit(AppEvents.orderChange, { payment: 'cash' });
+            this.events.emit(AppEvents.orderChange, { payment: 'cash' });
         });
     }
 

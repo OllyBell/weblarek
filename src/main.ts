@@ -207,7 +207,6 @@ events.on<TProductId>(AppEvents.cartDelete, ({ id }) => {
 
 // Кнопка «Оформить» в корзине открывает первую форму
 events.on(AppEvents.orderOpen, () => {
-  orderFormView.resetInteraction();
   modal.render({ content: orderFormView.render({}) });
   modal.open();
 });
@@ -240,9 +239,8 @@ events.on(AppEvents.buyerChanged, () => {
 
 // Переход ко второму шагу: валидность уже обеспечена кнопкой первой формы
 events.on(AppEvents.orderSubmit, () => {
-  contactsFormView.resetInteraction();
   modal.render({ content: contactsFormView.render({}) });
-  modal.open();
+  //modal.open();
 });
 
 events.on(AppEvents.contactsSubmit, () => {
